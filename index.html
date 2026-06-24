@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>競合分析 v3｜競馬大学グループの収益構造</title>
+<style>
+  :root{
+    --bg:#0f1420; --panel:#161d2e; --panel2:#1d2640; --ink:#e8edf7; --sub:#9fb0cf;
+    --line:#2a3550; --accent:#4f9cff; --warn:#ffb454; --bad:#ff6b6b; --good:#46d39a; --gold:#ffd166;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#0c111c,#0f1420 40%);color:var(--ink);
+    font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",Meiryo,sans-serif;
+    line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 18px 70px}
+  h1{font-size:25px;margin:0 0 4px}
+  .lead{color:var(--sub);font-size:14px;margin:0 0 18px}
+  h2{font-size:19px;margin:30px 0 12px;padding-left:11px;border-left:4px solid var(--accent)}
+  h3{font-size:15px;margin:0 0 6px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0}
+  .sub{color:var(--sub);font-size:13px}
+  .grid{display:grid;gap:12px}
+  @media(min-width:720px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}}
+  .badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--sub);margin:0 4px 0 0}
+  .b-prim{background:rgba(70,211,154,.14);border-color:#2f6e54;color:#8fe9c4}
+  .b-sec{background:rgba(255,180,84,.14);border-color:#6e5a2f;color:#ffd29a}
+  .b-bad{background:rgba(255,107,107,.12);border-color:#7d3636;color:#ff9d9d}
+
+  .zone{border-radius:16px;padding:6px 16px 18px;margin:14px 0 26px;border:1px solid}
+  .zone.primary{background:rgba(70,211,154,.06);border-color:#2f6e54}
+  .zone.second{background:rgba(255,180,84,.05);border-color:#6e5a2f}
+  .zone-head{display:flex;align-items:center;gap:10px;margin:14px 2px 4px;flex-wrap:wrap}
+  .zone-head .ttl{font-size:18px;font-weight:700}
+  .dot{width:11px;height:11px;border-radius:50%}.dot.g{background:var(--good)}.dot.a{background:var(--warn)}
+  .zone .note-in{font-size:12.5px;color:var(--sub);margin:2px 2px 8px}
+
+  .callout{background:rgba(70,211,154,.1);border:1px solid #2f6e54;border-radius:12px;padding:14px 16px;margin:12px 0;font-size:14px}
+  .callout.amber{background:rgba(255,180,84,.09);border-color:#6e5a2f}
+
+  .funnel{display:grid;gap:0}
+  .stage{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;width:100%}
+  .stage .n{font-size:11.5px;color:var(--sub);letter-spacing:.08em}
+  .s1{border-left:5px solid var(--accent)}.s2{border-left:5px solid var(--good)}.s3{border-left:5px solid var(--gold)}
+  .arrow{justify-self:center;color:var(--sub);font-size:20px;margin:6px 0}
+  .w92{max-width:94%}.w80{max-width:82%}
+  .tag{font-size:12.5px;color:var(--sub)}
+  .yen{color:var(--gold);font-weight:700}.hot{color:var(--bad);font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border:1px solid var(--line);padding:8px 9px;text-align:left;vertical-align:top}
+  th{background:var(--panel2);color:var(--sub);font-weight:600}
+
+  /* timeline */
+  .tl{position:relative;margin:8px 0 4px;padding-left:4px}
+  .tl-row{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:7px 0;border-top:1px dashed var(--line)}
+  .tl-row:first-child{border-top:none}
+  .tl-when{font-size:12px;color:var(--gold);font-weight:700;padding-top:1px}
+  .tl-what{font-size:13px}
+  .tl-tag{display:inline-block;font-size:10.5px;padding:1px 7px;border-radius:6px;margin-right:5px;border:1px solid var(--line)}
+  .free{background:rgba(79,156,255,.12);border-color:#37598f;color:#bcd6ff}
+  .paid{background:rgba(255,209,102,.12);border-color:#7d6a2e;color:var(--gold)}
+  .gap{background:rgba(159,176,207,.1);color:var(--sub)}
+  .relaunch{background:rgba(70,211,154,.14);border-color:#2f6e54;color:#8fe9c4}
+
+  .kpis{display:grid;gap:10px}
+  @media(min-width:560px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px;text-align:center}
+  .kpi b{display:block;font-size:19px}.kpi span{font-size:11px;color:var(--sub)}
+
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .card.bad{border-color:#5a2b2b}
+  ul{margin:7px 0 0;padding-left:18px}li{margin:3px 0;font-size:13.5px}
+  .foot{margin-top:28px;font-size:11.5px;color:#7184a6;border-top:1px solid var(--line);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>競合分析 v3｜競馬大学グループの収益構造</h1>
+  <p class="lead">調査日 2026-06-24 ／ <span class="badge b-prim">緑＝一次情報（自分で取得・検証）</span> <span class="badge b-sec">橙＝ネット批評記事（二次・未検証）</span></p>
+
+  <!-- 取得カバレッジ -->
+  <div class="panel">
+    <h3>📦 一次情報のカバレッジ（今回どこまで自分で取ったか）</h3>
+    <table>
+      <tr><th>ソース</th><th>取得範囲</th><th>件数</th><th>完全性</th></tr>
+      <tr><td>X みなみ @10Umajo</td><td>2024-06〜2026-06（約2年）</td><td>839</td><td>✅ 実質フル（X上限まで）</td></tr>
+      <tr><td>X キララ @kirara_keibbba</td><td>2023-07〜2026-06（<strong>3年フル</strong>）</td><td>15,643</td><td>✅ 日付チャンク検索で全期間</td></tr>
+      <tr><td>LINEオプチャ みなみ</td><td>2025-12〜2026-06（半年）</td><td>40,806行</td><td>△ 直近半年（本人提供）</td></tr>
+      <tr><td>LINEオプチャ キララ</td><td>2025-12〜2026-06（半年）</td><td>20,648行</td><td>△ 直近半年（本人提供）</td></tr>
+      <tr><td>note 公開API</td><td>現在の生記事・価格</td><td>—</td><td>✅</td></tr>
+    </table>
+  </div>
+
+  <div class="callout">
+    🔎 <b>一次情報での最重要結論</b><br>
+    <span style="color:#a6f0d2">■ 事実：</span> X（みなみ2年・<b>キララ3年フル</b>）と両オプチャ半年を全走査。
+    <b>有料の売り物は終始 note だけ</b>。ツール・セミナー・マネーブースト・投資・月額会員の訴求は<b>一度も出てこない（0件）</b>。
+    キララが初期に使った別媒体<b>BOOKERSは"無料"配布</b>（フォロー/RT/いいね条件）で有料商品ではない。<br>
+    <span style="color:#ffd29a">■ 推測：</span> 二次情報(B)の高額品が今も稼働中なら、公開オプチャ/Xに無い以上
+    <b>個別LINE/DM側</b>と考えられる——ただし当方は個別LINE未登録＝<b>一次では未確認</b>。
+  </div>
+
+  <!-- ===== 一次情報 ===== -->
+  <div class="zone primary">
+    <div class="zone-head"><span class="dot g"></span><span class="ttl">A. 一次情報（自分で取得・検証）</span></div>
+
+    <h2 style="border-color:var(--good)">A-1. 収益の3段ファネル</h2>
+    <div class="funnel">
+      <div class="stage s1"><div class="n">STAGE 1 ── 集客</div>
+        <h3>YouTube・X・無料予想で母集団化</h3>
+        <div class="tag">YouTubeみなみ約12万人（本編解説570本）／Xみなみ1.6万・キララ4.2万。みなみ＝「三連単◯万的中！」連呼／キララ＝バズる読み物（1投稿で60万view）＋毎朝の無料予想。</div></div>
+      <div class="arrow">▼</div>
+      <div class="stage s2 w92"><div class="n">STAGE 2 ── 少額note（薄利多売・毎日）</div>
+        <h3>前夜〜早朝に有料noteを量産販売</h3>
+        <div class="tag">みなみ：勝負<span class="yen">580円</span>／指数<span class="yen">780円</span>・<span class="hot">レース後削除</span>。キララ：1R<span class="yen">480〜680円</span>＋マニュアル<span class="yen">4,280円</span>・残す。共通＝地方競馬で毎日・「朝値上げ」「30部限定」。</div></div>
+      <div class="arrow">▼</div>
+      <div class="stage s3 w80"><div class="n">STAGE 3 ── オープンチャット（実測：note専用）</div>
+        <h3>的中報告＋note販売の場。高額品ナシ</h3>
+        <div class="tag">公式LINE(liff)→即オプチャ。半年間 売り物はnoteのみ・会員制の痕跡なし。無料「厳選穴馬リスト」は<strong>X側でいいね＋RP＋リプ条件で解放</strong>（拡散ギミック・キーワード日替わり）。</div></div>
+    </div>
+
+    <h2 style="border-color:var(--good)">A-2. キララの収益スタイル変遷（X 3年・15,643件）</h2>
+    <div class="panel">
+      <div class="tl">
+        <div class="tl-row"><div class="tl-when">2023.08〜<br>2024.02</div><div class="tl-what"><span class="tl-tag free">無料</span><b>BOOKERSで無料予想を配布</b>（フォロー/RT/いいね条件）＝アカウント育成。「最終予想はLINEで」とLINE送客。</div></div>
+        <div class="tl-row"><div class="tl-when">2023.09〜<br>2024.04</div><div class="tl-what"><span class="tl-tag paid">有料</span><b>note有料販売を開始</b>（2023-12は月210リンクと猛烈）。無料BOOKERS×有料noteの併用期。</div></div>
+        <div class="tl-row"><div class="tl-when">2024.05〜<br>2025.07</div><div class="tl-what"><span class="tl-tag gap">育成</span><b>note販売は停止、でも発信はフル稼働（月460件）</b>。Xに<b>印◎○▲△☆＋推奨買い目を丸ごと無料公開</b>し、売らずにフォロワーを2万→4万超へ育成。＝「育てて→刈り取る」の"育てる"期間。</div></div>
+        <div class="tl-row"><div class="tl-when">2025.08〜<br>現在</div><div class="tl-what"><span class="tl-tag relaunch">再起動</span><b>note販売を再開</b>（月20〜40件で安定）。<b>みなみも同2025年8〜9月に量産体制を開始</b>＝グループ一斉リローンチの符合。</div></div>
+      </div>
+    </div>
+
+    <h2 style="border-color:var(--good)">A-3. オープンチャット全文走査（実測値）</h2>
+    <div class="panel">
+      <table>
+        <tr><th>項目</th><th>みなみ「回収率プラス研究室」</th><th>キララ「進撃のキララ」</th></tr>
+        <tr><td>期間/行数</td><td>2025/12/28〜6/24・40,806行</td><td>2025/12/30〜6/24・20,648行</td></tr>
+        <tr><td>配信者（実測）</td><td>競馬大学<strong>あいり</strong>（みなみ本人は投稿せず・参加者は両名を運営と認識）</td><td>進撃の<strong>キララ</strong></td></tr>
+        <tr><td>リンク</td><td>note 482／X 268（無料リスト拡散）</td><td>note 942／YouTube 12</td></tr>
+        <tr><td><strong>高額品の訴求</strong></td><td><strong style="color:var(--good)">0件</strong></td><td><strong style="color:var(--good)">0件</strong></td></tr>
+        <tr><td>会員制の痕跡</td><td>なし（「入会」は参加者の1発言のみ）</td><td>なし</td></tr>
+        <tr><td>削除</td><td colspan="2">運営の削除は全件<strong>"消して貼り直し"の運用訂正</strong>（誤字・レース番号・的中実績差し替え）。負け隠し/高額品隠しの痕跡なし。ただし運営は自分のproofを差し替え可能。</td></tr>
+      </table>
+    </div>
+
+    <h2 style="border-color:var(--good)">A-4. X投稿の性格（みなみ vs キララ）</h2>
+    <div class="grid g2">
+      <div class="card bad">
+        <h3>みなみ @10Umajo</h3>
+        <ul>
+          <li>2.6投稿/日・21時集中・99%が「的中」自慢テンプレ</li>
+          <li>いいね≈RT≈リプ≈34が<strong>不自然に均一</strong>・ブクマ0.4＝拡散ギミックで数字化</li>
+          <li>2年間 note以外の商用リンク0／高額品0</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>キララ @kirara_keibbba</h3>
+        <ul>
+          <li>読み物コンテンツがバズる（最高63万view）＝<strong>オーガニックで4.2万人</strong></li>
+          <li>views平均2万・RT0.9・ブクマ4.9＝健全な実需</li>
+          <li>3年間 有料はnoteのみ／BOOKERSは無料／高額品0</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 二次情報 ===== -->
+  <div class="zone second">
+    <div class="zone-head"><span class="dot a"></span><span class="ttl">B. ネットの批評記事・知恵袋（二次・未検証）</span></div>
+    <div class="note-in">出所＝検証ブログ・Yahoo知恵袋・注意喚起note。<strong>一次では確認できなかった領域</strong>。価格・会社名・人物名は伝聞。</div>
+
+    <div class="callout amber">⚠️ <b style="color:#ffd29a">高額バックエンドへの動線・価格は、現時点の調査では不明。</b> 下記は二次情報の製品名と利用者の断片的報告のみ。金額・販売フロー・現在の稼働状況は未確定（一部「終了」報告あり）。</div>
+
+    <div class="grid g3">
+      <div class="card"><h3>単複エキスパート <span class="badge b-sec">予想配信</span></h3>
+        <ul><li>一番人気を土日7〜8R配信</li><li>高額入会金＋毎月課金（額不明）</li><li>1ヶ月で回収率88%・−72,300円の報告</li></ul></div>
+      <div class="card bad"><h3>マネーブースト <span class="badge b-bad">投資勧誘</span></h3>
+        <ul><li>建前は馬券資金作り→実体は投資営業</li><li>板橋区「リッジマジック」/担当さとう/決済Stripe（伝聞）</li><li>3年契約→5ヶ月で停止・返金されず</li></ul></div>
+      <div class="card"><h3>競馬Revolution <span class="badge b-sec">AIツール</span></h3>
+        <ul><li>「AI完成」とLINE配信・自動投票（推測）</li><li>「結果が出ない」評多数</li><li>提供終了</li></ul></div>
+    </div>
+    <div class="panel"><h3>組織・手口（伝聞）</h3>
+      <ul>
+        <li>グループ＝みなみ・キララ・<strong>尻子</strong>（＋一次でオプチャ配信者<strong>あいり</strong>も実在確認）</li>
+        <li><strong>クラウドワーカー外注</strong>で運用（月3万・ChatWork「わたなべ」）</li>
+        <li>公式LINE4本（競馬大学／Revolution【日程調整】／【特別案内】／【裏予想LINE】）</li>
+        <li><strong>30万円とされるセミナー</strong>＝「吹っかけ→大割引」クロージング（金額は伝聞・未確定）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- 強み弱み -->
+  <h2>C. 競合としての強み・弱み</h2>
+  <div class="grid g2">
+    <div class="card"><h3 style="color:var(--good)">強み</h3>
+      <ul><li>地方競馬×毎日販売で販売回数を最大化</li><li>キララの読み物コンテンツで集客が本物（オーガニック大型）</li><li>無料配布→LINE→note→（個別LINE）の多段囲い込み・複数アカ横展開</li></ul></div>
+    <div class="card bad"><h3 style="color:var(--bad)">弱み</h3>
+      <ul><li>実績が伴わない（不振報告・詐欺疑惑・注意喚起）※一部二次</li><li>みなみは勝ちだけ見せ・記事/数字を削除&差し替え＝検証不能で信頼が薄い</li><li>高額品は投資勧誘で炎上リスク（※二次・動線/価格は不明）</li></ul></div>
+  </div>
+
+  <div class="foot">
+    一次＝X @10Umajo(839)・@kirara_keibbba(15,643/日付チャンク全期間)／本人提供LINEオプチャ全文(みなみ・キララ)／note公開API・YouTube一覧(yt-dlp)。
+    二次＝umaneta・oumasan・freett・Yahoo知恵袋・note注意喚起(gizoubaken)。
+    詳細＝<code>docs/競合分析_競馬大学_20260624.md</code>。
+  </div>
+
+</div>
+</body>
+</html>
